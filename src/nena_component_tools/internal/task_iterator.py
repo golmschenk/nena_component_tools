@@ -4,6 +4,7 @@ import math
 import os
 from pathlib import Path
 from typing import Iterator
+from urllib.request import Request, urlopen
 
 import boto3
 
@@ -30,6 +31,22 @@ def create_task_iterator() -> Iterator[Task]:
         yield from create_sqs_task_iterator()
 
 
+def _set_task_protection(agent_uri: str, enabled: bool, expires_in_minutes: int | None = None) -> None:
+    payload: dict[str, bool | int] = {'ProtectionEnabled': enabled}
+    if expires_in_minutes is not None:
+        payload['ExpiresInMinutes'] = expires_in_minutes
+    request = Request(
+        f"{agent_uri.rstrip('/')}/task-protection/v1/state",
+        data=json.dumps(payload).encode('utf-8'),
+        headers={'Content-Type': 'application/json'},
+        method='PUT',
+    )
+    with urlopen(request, timeout=10) as response:
+        result = json.load(response)
+    if result.get('protection', {}).get('ProtectionEnabled') is not enabled:
+        raise RuntimeError(f'ECS agent did not confirm task protection={enabled}: {result}')
+
+
 def create_sqs_task_iterator() -> Iterator[Task]:
     """
     Creates a task iterator.
@@ -39,20 +56,24 @@ def create_sqs_task_iterator() -> Iterator[Task]:
     sqs = boto3.client('sqs')
     queue_url = os.environ['NENA_SQS_QUEUE_URL']  # TODO: This should probably be read differently.
     upper_bound_run_time__seconds = int(os.environ['NENA_UPPER_BOUND_RUN_TIME__SECONDS'])
-    wait_time__seconds = 60
-    message_getting_cost_offset__seconds = 60
-    upper_bound_run_time_scale_factor = 2
-    if upper_bound_run_time__seconds < message_getting_cost_offset__seconds:
-        number_of_messages_to_get = math.ceil(message_getting_cost_offset__seconds / upper_bound_run_time__seconds)
-    else:
-        number_of_messages_to_get = 1
+    if not 1 <= upper_bound_run_time__seconds <= 43200:
+        raise ValueError('NENA_UPPER_BOUND_RUN_TIME__SECONDS must be between 1 and 43200')
+    visibility_timeout = min(43200, max(60, 2 * upper_bound_run_time__seconds))
+
+    agent_uri = None
+    if os.environ.get('NENA_ECS_TASK_PROTECTION') == 'true':
+        agent_uri = os.environ.get('ECS_AGENT_URI')
+        if not agent_uri:
+            raise RuntimeError('ECS_AGENT_URI is required for task scale-in protection on ECS')
+    # Round up and allow another minute to publish the result and acknowledge the input.
+    protection_minutes = math.ceil(upper_bound_run_time__seconds / 60) + 1
 
     while True:
         response = sqs.receive_message(
             QueueUrl=queue_url,
-            MaxNumberOfMessages=number_of_messages_to_get,
-            WaitTimeSeconds=wait_time__seconds,
-            VisibilityTimeout=upper_bound_run_time__seconds * upper_bound_run_time_scale_factor,
+            MaxNumberOfMessages=1,
+            WaitTimeSeconds=20,
+            VisibilityTimeout=visibility_timeout,
         )
 
         messages = response.get('Messages', [])
@@ -71,7 +92,13 @@ def create_sqs_task_iterator() -> Iterator[Task]:
                     output_event_causation_id=detail.get('event_id'),
                 ),
             )
-            yield task
+            if agent_uri:
+                _set_task_protection(agent_uri, True, protection_minutes)
+            try:
+                yield task
+            finally:
+                if agent_uri:
+                    _set_task_protection(agent_uri, False)
 
 
 def create_local_task_iterator() -> Iterator[Task]:

@@ -43,16 +43,15 @@ class EventPipelineTask(Task):
                 {
                     'event_correlation_id': self._metadata.output_event_correlation_id,
                     'event_causation_id': self._metadata.output_event_causation_id,
-                    'event_id': uuid.uuid4(),
+                    'event_id': str(uuid.uuid4()),
                     'content': output_dictionary,
                 }
             ),
         }
-        events.put_events(
-            Entries=[
-                event_dictionary
-            ]
-        )
+        response = events.put_events(Entries=[event_dictionary])
+        if response['FailedEntryCount']:
+            failure = response['Entries'][0]
+            raise RuntimeError(f"EventBridge rejected event: {failure.get('ErrorCode')}: {failure.get('ErrorMessage')}")
         if mark_task_complete:
             sqs.delete_message(QueueUrl=self._metadata.input_message_queue_url,
                                ReceiptHandle=self._metadata.input_message_receipt_handle)
