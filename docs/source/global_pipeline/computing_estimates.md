@@ -10,8 +10,8 @@ running in the automated global pipeline, but also any additional resources that
 should be separate.
 
 Most reports will consist of two main components: the total CPU core hours you are estimating you will use and the
-total storage space you expect to use. However, this should be provided with notes showing how you reached these 
-calculations, along with a brief description of when you will be using these resources (e.g., spead out through each 
+total storage space you expect to use. However, this should be provided **with notes showing how you reached these 
+calculations**, along with a brief description of when you will be using these resources (e.g., spead out through each 
 season, only after each season, etc.).
 
 Computing estimates will be provided on [this Confluence page](https://rgespit.atlassian.net/wiki/x/AQBwTQ). 
