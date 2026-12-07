@@ -1,0 +1,34 @@
+# External access to RGES-PIT data
+
+## Nexus access
+
+Several RGES-PIT datasets are made publicly available on the Nexus. These are available through S3 access points.
+You can access these via the AWS CLI or any API for accessing S3 buckets (e.g., Python's `boto3` library).
+
+### Commandline interface example access
+
+```sh
+RGES_PIT_VARIABLE_STAR_DATASET_URL="s3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset"
+aws s3 ls "${RGES_PIT_VARIABLE_STAR_DATASET_URL}"  # Show the contents.
+aws s3 cp "${RGES_PIT_VARIABLE_STAR_DATASET_URL}/RGES_filters_CV_lightcurves_final/RGES_filters_OGLE-BLG-DN-0001_ind0_3_lightcurves_final.fits" .  # Copy the file to the local machine.
+```
+
+### Python interface example access
+
+```python
+from io import BytesIO
+
+import boto3
+from astropy.io import fits
+
+s3 = boto3.client('s3', region_name='us-east-1')
+access_point_url = 'arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset'
+key = ('RGES_filters_CV_lightcurves_final/'
+       'RGES_filters_OGLE-BLG-DN-0001_ind0_3_lightcurves_final.fits')
+
+fits_file = BytesIO()
+s3.download_fileobj(access_point, key, fits_file)
+fits_file.seek(0)  # File is only in memory and file cursor was moved to the end during download. This moves it back. 
+with fits.open(fits_file) as hdus:
+    print(repr(hdus[0].header))
+```
