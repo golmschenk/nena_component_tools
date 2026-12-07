@@ -22,12 +22,12 @@ import boto3
 from astropy.io import fits
 
 s3 = boto3.client('s3', region_name='us-east-1')
-access_point_url = 'arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset'
-key = ('RGES_filters_CV_lightcurves_final/'
+variable_star_dataset_url = 'arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset'
+file_key = ('RGES_filters_CV_lightcurves_final/'
        'RGES_filters_OGLE-BLG-DN-0001_ind0_3_lightcurves_final.fits')
 
 fits_file = BytesIO()
-s3.download_fileobj(access_point, key, fits_file)
+s3.download_fileobj(variable_star_dataset_url, file_key, fits_file)
 fits_file.seek(0)  # File is only in memory and file cursor was moved to the end during download. This moves it back. 
 with fits.open(fits_file) as hdus:
     print(repr(hdus[0].header))
