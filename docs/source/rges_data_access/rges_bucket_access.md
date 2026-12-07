@@ -24,7 +24,7 @@ from astropy.io import fits
 s3 = boto3.client('s3', region_name='us-east-1')
 variable_star_dataset_url = 'arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset'
 file_key = ('RGES_filters_CV_lightcurves_final/'
-       'RGES_filters_OGLE-BLG-DN-0001_ind0_3_lightcurves_final.fits')
+            'RGES_filters_OGLE-BLG-DN-0001_ind0_3_lightcurves_final.fits')
 
 fits_file = BytesIO()
 s3.download_fileobj(variable_star_dataset_url, file_key, fits_file)
