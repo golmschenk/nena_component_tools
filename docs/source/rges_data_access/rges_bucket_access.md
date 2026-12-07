@@ -5,7 +5,7 @@
 Several RGES-PIT datasets are made publicly available on the Nexus. These are available through S3 access points.
 You can access these via the AWS CLI or any API for accessing S3 buckets (e.g., Python's `boto3` library).
 
-### Commandline interface example access
+### Command-line interface example access
 
 ```sh
 RGES_PIT_VARIABLE_STAR_DATASET_URL="s3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-variable-star-dataset"
