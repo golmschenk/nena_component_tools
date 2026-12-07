@@ -10,6 +10,7 @@ smdc/index
 aws_pipeline/index
 global_pipeline/index
 data_release/index
+rges_data_access/index
 reference_index
 ```
 
