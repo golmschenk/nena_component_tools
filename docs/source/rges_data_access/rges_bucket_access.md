@@ -24,6 +24,33 @@ a file (e.g., from a standard Python script) or display in after the cell (e.g.,
 tile file off the S3 bucket directly into memory, not to a saved file (though this can easily be switched to saving to 
 a file if desired).
 
+```python
+from io import BytesIO
+from pathlib import Path
+
+import boto3
+import matplotlib.pyplot as plt
+from astropy.io import fits
+from astropy.visualization import ZScaleInterval
+
+
+s3 = boto3.client('s3', region_name='us-east-1')
+roman_science_bucket = "roman-science"
+gbtds_commissioning_data_path = "rges-pit/mosaic/bulge_tiles"
+fits_path = f"{gbtds_commissioning_data_path}/f062/hips/Norder10/Dir7380000/Npix7386180.fits"
+fits_file = BytesIO()
+s3.download_fileobj(roman_science_bucket, fits_path, fits_file)
+fits_file.seek(0)  # File is only in memory and file cursor was moved to the end during download. This moves it back.
+
+with fits.open(fits_file) as hdus:
+    data = hdus[0].data
+    vmin, vmax = ZScaleInterval().get_limits(data)
+    # From a Python script, save the output to a file.
+    plt.imsave(f"{Path(fits_path).stem}.png", data, origin="lower", cmap="viridis", vmin=vmin, vmax=vmax)
+    # From a Jupyter notebook, show the output in a cell output.
+    # plt.imshow(data, origin="lower", cmap="viridis", vmin=vmin, vmax=vmax)
+```
+
 ### Variable Star Dataset
 
 #### Command-line interface example access
