@@ -17,10 +17,10 @@ aws s3 cp "${GBTDS_COMMISSIONING_DATA_URL}/f062/hips/Norder10/Dir7380000/Npix738
 
 ### Python interface example access
 
-The following example shows a figure of a specific mosaic tile. Switch which line is commented at the end to save to
-a file (e.g., from a standard Python script) or display in after the cell (e.g., in Jupyter). This script pulls the 
-tile file off the S3 bucket directly into memory, not to a saved file (though this can easily be switched to saving to 
-a file if desired).
+The following example shows a figure showing the data of a specific mosaic tile. Switch which line is commented 
+at the end to save to a file (e.g., from a standard Python script) or display after the cell (e.g., in Jupyter). This 
+script pulls the tile file off the S3 bucket directly into memory, not to a saved file (though this can easily be 
+switched to saving to a file if desired).
 
 ```python
 from io import BytesIO
