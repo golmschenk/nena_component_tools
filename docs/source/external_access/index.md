@@ -4,5 +4,5 @@
 :maxdepth: 2
 :caption: Table of contents
 
-rges_bucket_access
+nexus_access_to_rges_data
 ```
