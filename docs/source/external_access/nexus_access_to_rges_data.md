@@ -5,48 +5,37 @@ You can access these via the AWS CLI or any API for accessing S3 buckets (e.g., 
 
 ## GBTDS Commissioning Catalog
 
-### Command-line interface example access
-
-The following copies a mosaic tile to the current directory on the Nexus. 
-
-```
-GBTDS_COMMISSIONING_DATA_URL="s3://roman-science/rges-pit/mosaic/bulge_tiles"
-aws s3 ls "${GBTDS_COMMISSIONING_DATA_URL}"
-aws s3 cp "${GBTDS_COMMISSIONING_DATA_URL}/f062/hips/Norder10/Dir7380000/Npix7386180.fits" .
-```
-
 ### Python interface example access
 
-The following example shows a figure showing the data of a specific mosaic tile. Switch which line is commented 
+The following example shows a figure of a simple CMD from the catalog. Switch which line is commented 
 at the end to save to a file (e.g., from a standard Python script) or display after the cell (e.g., in Jupyter). This 
-script pulls the tile file off the S3 bucket directly into memory, not to a saved file (though this can easily be 
-switched to saving to a file if desired).
+script pulls the tile file off the S3 bucket directly into memory, not to a saved file.
 
 ```python
-from io import BytesIO
-from pathlib import Path
-
-import boto3
+import pandas as pd
 import matplotlib.pyplot as plt
-from astropy.io import fits
-from astropy.visualization import ZScaleInterval
 
+catalog_bucket_url = 's3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-gbtds-commissioning-catalog'
+catalog_url = f'{catalog_bucket_url}/v0.1/MATCHED_CAT.parquet'
+catalog = pd.read_parquet(catalog_url, columns=['F087_mag', 'F158_mag'])
+figure, axes = plt.subplots()
+axes.scatter((catalog['F087_mag'] - catalog['F158_mag']), catalog['F158_mag'], alpha=0.3, s=0.1)
+# Save to a file from a Python script.
+plt.savefig('cmd.png')
+# Show in a Jupyter output cell.
+# plt.show()
+```
 
-s3 = boto3.client('s3', region_name='us-east-1')
-roman_science_bucket = 'roman-science'
-gbtds_commissioning_data_path = 'rges-pit/mosaic/bulge_tiles'
-fits_path = f'{gbtds_commissioning_data_path}/f062/hips/Norder10/Dir7380000/Npix7386180.fits'
-fits_file = BytesIO()
-s3.download_fileobj(roman_science_bucket, fits_path, fits_file)
-fits_file.seek(0)  # File is only in memory and file cursor was moved to the end during download. This moves it back.
+### Command-line interface example access
 
-with fits.open(fits_file) as hdus:
-    data = hdus[0].data
-    vmin, vmax = ZScaleInterval().get_limits(data)
-    # From a Python script, save the output to a file.
-    plt.imsave(f'{Path(fits_path).stem}.png', data, origin='lower', cmap='viridis', vmin=vmin, vmax=vmax)
-    # From a Jupyter notebook, show the output in a cell output.
-    # plt.imshow(data, origin='lower', cmap='viridis', vmin=vmin, vmax=vmax)
+We recommend direct access to the contents of the S3 file such as in the above Python script, such that not all the 
+data needs to be downloaded. However, it is possible to directly download the contents of the file to the current 
+Nexus directory.
+
+```
+GBTDS_COMMISSIONING_DATA_URL="s3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-gbtds-commissioning-catalog"
+aws s3 ls "${GBTDS_COMMISSIONING_DATA_URL}"
+aws s3 cp "${GBTDS_COMMISSIONING_DATA_URL}/v0.1/MATCHED_CAT.parquet" .
 ```
 
 ## Variable Star Dataset
