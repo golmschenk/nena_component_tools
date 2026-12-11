@@ -1,4 +1,4 @@
-# Nexus access
+# Nexus access to RGES-PIT data
 
 Several RGES-PIT datasets are made publicly available on the Nexus. These are available through S3 access points.
 You can access these via the AWS CLI or any API for accessing S3 buckets (e.g., Python's `boto3` library).
