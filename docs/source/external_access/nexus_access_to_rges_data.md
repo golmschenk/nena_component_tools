@@ -21,7 +21,7 @@ catalog = pd.read_parquet(catalog_url, columns=['ra', 'dec', 'F087_mag', 'F158_m
 
 ra = 268.0  # degrees
 dec = -29.0  # degrees
-radius = 2.0  # arcmins
+radius = 2.0  # arcminutes
 dx = (catalog['ra'] - ra) * np.cos(np.radians(dec))
 dy = catalog['dec'] - dec
 cone = catalog[np.hypot(dx, dy) < radius / 60]
