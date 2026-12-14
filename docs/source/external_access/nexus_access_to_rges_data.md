@@ -31,7 +31,7 @@ figure, axes = plt.subplots()
 axes.scatter(color, cone['F158_mag'], alpha=0.3, s=0.1)
 axes.set_xlim(color.mean() - 2, color.mean() + 2)
 axes.gca().invert_yaxis()
-plt.savefig('cmd.png')
+figure.savefig('cmd.png')
 ```
 
 ### Command-line interface example access
