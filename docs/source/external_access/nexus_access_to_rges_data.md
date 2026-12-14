@@ -17,11 +17,9 @@ import matplotlib.pyplot as plt
 
 catalog_bucket_url = 's3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-gbtds-commissioning-catalog'
 catalog_url = f'{catalog_bucket_url}/v0.1/MATCHED_CAT.parquet'
-catalog = pd.read_parquet(catalog_url, columns=['ra', 'dec', 'F087_mag', 'F158_mag'])
-subcatalog = catalog[(catalog['ra'] > 267.6) & (catalog['ra'] < 267.7) &
-                     (catalog['dec'] > -29.4) & (catalog['dec'] < -29.2)]
+catalog = pd.read_parquet(catalog_url, columns=['F087_mag', 'F158_mag'])
 figure, axes = plt.subplots()
-axes.scatter((subcatalog['F087_mag'] - subcatalog['F158_mag']), subcatalog['F158_mag'], alpha=0.3, s=0.1)
+axes.scatter((catalog['F087_mag'] - catalog['F158_mag']), catalog['F158_mag'], alpha=0.3, s=0.1)
 # Save to a file from a Python script.
 plt.savefig('cmd.png')
 # Show in a Jupyter output cell.
