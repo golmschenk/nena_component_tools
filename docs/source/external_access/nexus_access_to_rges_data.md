@@ -12,18 +12,26 @@ at the end to save to a file (e.g., from a standard Python script) or display af
 script pulls the tile file off the S3 bucket directly into memory, not to a saved file.
 
 ```python
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-catalog_bucket_url = 's3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-gbtds-commissioning-catalog'
-catalog_url = f'{catalog_bucket_url}/v0.1/MATCHED_CAT.parquet'
-catalog = pd.read_parquet(catalog_url, columns=['F087_mag', 'F158_mag'])
+catalog_url = 's3://arn:aws:s3:us-east-1:339954342234:accesspoint/rges-pit-gbtds-commissioning-catalog/v0.1/MATCHED_CAT.parquet'
+catalog = pd.read_parquet(catalog_url, columns=['ra', 'dec', 'F087_mag', 'F158_mag'])
+
+ra = 268.0  # degrees
+dec = -29.0  # degrees
+radius = 2.0  # arcmins
+dx = (catalog['ra'] - ra) * np.cos(np.radians(dec))
+dy = catalog['dec'] - dec
+cone = catalog[np.hypot(dx, dy) < radius / 60]
+color = cone['F087_mag'] - cone['F158_mag']
+
 figure, axes = plt.subplots()
-axes.scatter((catalog['F087_mag'] - catalog['F158_mag']), catalog['F158_mag'], alpha=0.3, s=0.1)
-# Save to a file from a Python script.
+axes.scatter(color, cone['F158_mag'], alpha=0.3, s=0.1)
+axes.xlim(color.mean() - 2, color.mean() + 2)
+axes.gca().invert_yaxis()
 plt.savefig('cmd.png')
-# Show in a Jupyter output cell.
-# plt.show()
 ```
 
 ### Command-line interface example access
